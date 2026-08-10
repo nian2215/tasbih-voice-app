@@ -410,14 +410,65 @@ function normalizeArabic(s){
     .replace(/\s+/g,' ')
     .trim();
 }
+function levenshtein(a, b){
+  const m = a.length, n = b.length;
+  if(!m) return n;
+  if(!n) return m;
+  let prev = Array.from({length:n+1}, (_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const curr = [i];
+    for(let j=1;j<=n;j++){
+      const cost = a[i-1]===b[j-1] ? 0 : 1;
+      curr[j] = Math.min(curr[j-1]+1, prev[j]+1, prev[j-1]+cost);
+    }
+    prev = curr;
+  }
+  return prev[n];
+}
+function fuzzyWordMatch(a, b){
+  if(a===b) return true;
+  if(!a || !b) return false;
+  const len = Math.max(a.length, b.length);
+  if(len<=2) return a===b;
+  const tol = len<=4 ? 1 : (len<=7 ? 2 : 3);
+  return levenshtein(a,b) <= tol;
+}
+// Counts occurrences of a key phrase inside a transcript, tolerant of noise
+// (extra stray words) and mishearing (per-word edit-distance), so recognition
+// stays responsive in noisy environments instead of requiring a literal match.
 function countOccurrences(text, key){
   if(!key) return 0;
-  let count=0, idx=0;
-  while(true){
-    const found = text.indexOf(key, idx);
-    if(found===-1) break;
-    count++;
-    idx = found + key.length;
+  const tWords = text.split(' ').filter(Boolean);
+  const kWords = key.split(' ').filter(Boolean);
+  if(!kWords.length || !tWords.length) return 0;
+  const allowSkip = kWords.length >= 4 ? 1 : 0;
+  const windowPad = 3;
+  let count = 0, i = 0;
+  while(i < tWords.length){
+    const windowEnd = Math.min(tWords.length, i + kWords.length + windowPad);
+    let wi = i, matched = 0, missed = 0, consumedTo = i;
+    for(const kw of kWords){
+      let found = false;
+      const wiStart = wi;
+      let scan = wi;
+      while(scan < windowEnd){
+        if(fuzzyWordMatch(tWords[scan], kw)){
+          matched++; wi = scan+1; consumedTo = wi; found = true; break;
+        }
+        scan++;
+      }
+      if(!found){
+        missed++;
+        wi = wiStart; // don't burn the window on a word that wasn't there
+        if(missed > allowSkip) break;
+      }
+    }
+    if(matched > 0 && matched >= kWords.length - allowSkip){
+      count++;
+      i = Math.max(consumedTo, i+1);
+    } else {
+      i++;
+    }
   }
   return count;
 }
