@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>المُسبِّح — تسبيح بالصوت</title>
+<meta name="description" content="عدّاد تسبيح يعمل بالصوت، بأذكار على السنة النبوية" />
+<meta name="theme-color" content="#0a3d2e" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="المُسبِّح" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --green-dark:#0a3d2e;
+    --green:#0f4d3a;
+    --green-light:#14644a;
+    --gold:#d4af37;
+    --gold-light:#f0d278;
+    --cream:#f6f1e2;
+    --cream-dim:#cfc9b6;
+    --ring-track:rgba(246,241,226,0.12);
+    --danger:#e0765b;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100dvh;
+    background:
+      radial-gradient(1200px 800px at 50% -10%, var(--green-light), transparent 60%),
+      linear-gradient(180deg, var(--green-dark), #06251c 90%);
+    color:var(--cream);
+    font-family:'Cairo', Tahoma, Arial, sans-serif;
+    overflow-x:hidden;
+  }
+  .app{
+    max-width:520px;
+    margin:0 auto;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    padding:env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 18px);
+    position:relative;
+  }
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 2px 8px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-badge{
+    width:40px; height:40px; border-radius:12px;
+    background:linear-gradient(160deg, var(--gold-light), var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px;
+    box-shadow:0 4px 14px rgba(212,175,55,0.35);
+  }
+  .brand h1{font-size:19px; margin:0; font-weight:800; letter-spacing:.2px;}
+  .brand p{margin:0; font-size:11.5px; color:var(--cream-dim);}
+  .icon-btn{
+    width:38px; height:38px; border-radius:50%;
+    background:rgba(246,241,226,0.08);
+    border:1px solid rgba(246,241,226,0.14);
+    color:var(--cream);
+    display:flex; align-items:center; justify-content:center;
+    font-size:17px; cursor:pointer;
+  }
+  .icon-btn:active{transform:scale(.92);}
+
+  /* ---------- Stats strip ---------- */
+  .stats-strip{
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(246,241,226,0.06);
+    border:1px solid rgba(246,241,226,0.1);
+    border-radius:16px;
+    padding:12px 16px;
+    margin:6px 0 18px;
+  }
+  .stats-strip .num{font-size:22px; font-weight:800; color:var(--gold-light);}
+  .stats-strip .lbl{font-size:11.5px; color:var(--cream-dim);}
+
+  /* ---------- Dhikr grid (Home) ---------- */
+  .section-title{font-size:14px; color:var(--cream-dim); margin:4px 2px 10px; font-weight:700;}
+  .grid{display:grid; grid-template-columns:1fr; gap:10px; padding-bottom:24px;}
+  .dhikr-card{
+    display:flex; align-items:center; gap:12px;
+    background:linear-gradient(135deg, rgba(246,241,226,0.07), rgba(246,241,226,0.03));
+    border:1px solid rgba(246,241,226,0.1);
+    border-radius:16px;
+    padding:14px 16px;
+    cursor:pointer;
+    transition:transform .15s ease, background .15s ease;
+    text-align:right;
+  }
+  .dhikr-card:active{transform:scale(.98); background:rgba(246,241,226,0.1);}
+  .dhikr-card .target-badge{
+    flex-shrink:0;
+    width:46px; height:46px; border-radius:50%;
+    background:rgba(212,175,55,0.14);
+    border:1px solid rgba(212,175,55,0.4);
+    color:var(--gold-light);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:15px;
+  }
+  .dhikr-card .txt{flex:1; min-width:0;}
+  .dhikr-card .txt .ar{font-family:'Amiri', serif; font-size:18px; font-weight:700; color:var(--cream); line-height:1.5;}
+  .dhikr-card .txt .note{font-size:11.5px; color:var(--cream-dim); margin-top:2px;}
+  .dhikr-card .chev{color:var(--gold); font-size:16px;}
+  .dhikr-card .progress-mini{
+    height:3px; border-radius:3px; background:rgba(246,241,226,0.12); margin-top:6px; overflow:hidden;
+  }
+  .dhikr-card .progress-mini > div{height:100%; background:var(--gold); border-radius:3px;}
+
+  /* ---------- Counter screen ---------- */
+  .counter-screen{display:none; flex:1; flex-direction:column;}
+  .counter-screen.active{display:flex;}
+  .home-screen.hidden{display:none;}
+
+  .c-top{display:flex; align-items:center; justify-content:space-between; padding:16px 2px 6px;}
+  .back-btn{
+    display:flex; align-items:center; gap:6px;
+    background:none; border:none; color:var(--cream-dim);
+    font-family:inherit; font-size:14px; cursor:pointer; padding:8px 4px;
+  }
+  .back-btn:active{opacity:.6;}
+
+  .ring-wrap{
+    position:relative;
+    width:min(78vw, 300px); height:min(78vw, 300px);
+    margin:18px auto 6px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    user-select:none;
+  }
+  .ring-wrap svg{transform:rotate(-90deg); width:100%; height:100%;}
+  .ring-track{fill:none; stroke:var(--ring-track); stroke-width:14;}
+  .ring-fill{fill:none; stroke:url(#goldGrad); stroke-width:14; stroke-linecap:round; transition:stroke-dashoffset .35s ease;}
+  .ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none;}
+  .ring-center .count{font-size:56px; font-weight:800; color:var(--cream); line-height:1;}
+  .ring-center .target{font-size:15px; color:var(--cream-dim); margin-top:4px;}
+  .ring-wrap.pulse .ring-fill{filter:drop-shadow(0 0 10px rgba(212,175,55,.7));}
+  .ring-wrap.done .ring-center .count{color:var(--gold-light);}
+
+  .dhikr-display{
+    text-align:center; padding:6px 10px 2px;
+  }
+  .dhikr-display .ar{
+    font-family:'Amiri', serif; font-size:26px; line-height:1.9; color:var(--cream); font-weight:700;
+  }
+  .dhikr-display .note{font-size:12.5px; color:var(--cream-dim); margin-top:6px;}
+
+  .caption{
+    min-height:20px; text-align:center; font-size:13px; color:var(--gold-light);
+    margin:10px 0 0; opacity:.85; padding:0 20px;
+  }
+
+  .controls{
+    margin-top:auto;
+    display:flex; align-items:center; justify-content:center; gap:16px;
+    padding:22px 0 6px;
+  }
+  .mic-btn{
+    width:78px; height:78px; border-radius:50%;
+    border:none; cursor:pointer;
+    background:linear-gradient(160deg, var(--gold-light), var(--gold));
+    color:var(--green-dark);
+    font-size:30px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 22px rgba(212,175,55,.35);
+    position:relative;
+  }
+  .mic-btn.listening{
+    background:linear-gradient(160deg, #ff8a75, var(--danger));
+    color:#3a0f06;
+    animation:micPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes micPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(224,118,91,.45);}
+    50%{box-shadow:0 0 0 16px rgba(224,118,91,0);}
+  }
+  .side-btn{
+    width:52px; height:52px; border-radius:50%;
+    background:rgba(246,241,226,0.08);
+    border:1px solid rgba(246,241,226,0.16);
+    color:var(--cream);
+    font-size:19px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .side-btn:active{transform:scale(.92);}
+  .mode-note{text-align:center; font-size:11.5px; color:var(--cream-dim); padding:10px 24px 0;}
+
+  /* completion overlay */
+  .celebrate{
+    position:fixed; inset:0; background:rgba(6,37,28,.86);
+    display:none; align-items:center; justify-content:center; flex-direction:column; gap:14px;
+    z-index:50; text-align:center; padding:24px;
+    backdrop-filter:blur(3px);
+  }
+  .celebrate.show{display:flex;}
+  .celebrate .emoji{font-size:52px;}
+  .celebrate h2{margin:0; font-size:22px; color:var(--gold-light);}
+  .celebrate p{margin:0; color:var(--cream-dim); font-size:14px; max-width:280px;}
+  .celebrate .actions{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; justify-content:center;}
+  .btn{
+    padding:12px 20px; border-radius:14px; border:none; cursor:pointer;
+    font-family:inherit; font-weight:700; font-size:14px;
+  }
+  .btn.primary{background:linear-gradient(160deg, var(--gold-light), var(--gold)); color:var(--green-dark);}
+  .btn.ghost{background:rgba(246,241,226,0.1); color:var(--cream); border:1px solid rgba(246,241,226,.18);}
+
+  /* free-mode input */
+  .free-input{
+    display:none; margin:8px 0 0; padding:12px 14px;
+    background:rgba(246,241,226,.06); border:1px solid rgba(246,241,226,.14);
+    border-radius:14px;
+  }
+  .free-input.show{display:block;}
+  .free-input label{font-size:12px; color:var(--cream-dim); display:block; margin-bottom:6px;}
+  .free-input input{
+    width:100%; background:rgba(6,37,28,.5); border:1px solid rgba(246,241,226,.16);
+    border-radius:10px; padding:10px 12px; color:var(--cream); font-family:'Amiri',serif; font-size:16px;
+  }
+  .free-input input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+
+  /* install banner */
+  .install-banner{
+    display:none; align-items:center; gap:10px;
+    background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.35);
+    border-radius:14px; padding:10px 14px; margin-bottom:14px; font-size:12.5px;
+  }
+  .install-banner.show{display:flex;}
+  .install-banner button{
+    margin-inline-start:auto; background:var(--gold); color:var(--green-dark);
+    border:none; border-radius:10px; padding:8px 12px; font-weight:700; font-size:12.5px; cursor:pointer;
+  }
+
+  /* settings sheet */
+  .sheet-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; z-index:60;}
+  .sheet-backdrop.show{display:block;}
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:61;
+    background:linear-gradient(180deg, #0f4d3a, #073024);
+    border-radius:22px 22px 0 0;
+    padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);
+    transform:translateY(110%);
+    transition:transform .25s ease;
+    max-width:520px; margin:0 auto;
+    border:1px solid rgba(246,241,226,.1);
+  }
+  .sheet.show{transform:translateY(0);}
+  .sheet h3{margin:0 0 14px; font-size:16px;}
+  .row{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(246,241,226,.08);}
+  .row:last-of-type{border-bottom:none;}
+  .switch{width:44px; height:26px; border-radius:20px; background:rgba(246,241,226,.15); position:relative; cursor:pointer; border:none;}
+  .switch.on{background:var(--gold);}
+  .switch::after{content:''; position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s ease;}
+  .switch.on::after{transform:translateX(-18px);}
+
+  ::-webkit-scrollbar{width:0; height:0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME SCREEN -->
+  <div class="home-screen" id="homeScreen">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-badge">🌙</div>
+        <div>
+          <h1>المُسبِّح</h1>
+          <p>تسبيح بالصوت على السنة</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button>
+    </header>
+
+    <div class="install-banner" id="installBanner">
+      <span id="installText">ثبّت التطبيق على جهازك ليعمل بلا إنترنت</span>
+      <button id="installBtn">تثبيت</button>
+    </div>
+
+    <div class="stats-strip">
+      <div>
+        <div class="num" id="todayTotal">0</div>
+        <div class="lbl">تسبيحة اليوم</div>
+      </div>
+      <div style="font-size:26px;">📿</div>
+    </div>
+
+    <div class="section-title">اختر الذِّكر</div>
+    <div class="grid" id="dhikrGrid"></div>
+  </div>
+
+  <!-- COUNTER SCREEN -->
+  <div class="counter-screen" id="counterScreen">
+    <div class="c-top">
+      <button class="back-btn" id="backBtn">→ رجوع</button>
+      <button class="icon-btn" id="resetBtn" aria-label="إعادة التصفير">↺</button>
+    </div>
+
+    <div class="free-input" id="freeInputWrap">
+      <label>اكتب الذكر الذي تريد عدّه بالصوت (اختياري)</label>
+      <input type="text" id="freeInput" placeholder="مثال: سبحان الله" />
+    </div>
+
+    <div class="ring-wrap" id="ringWrap">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f0d278"/>
+            <stop offset="100%" stop-color="#d4af37"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="100" cy="100" r="88"/>
+        <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="88"/>
+      </svg>
+      <div class="ring-center">
+        <div class="count" id="countNum">0</div>
+        <div class="target" id="targetNum">الهدف ٣٣</div>
+      </div>
+    </div>
+
+    <div class="dhikr-display">
+      <div class="ar" id="dhikrText">سُبْحَانَ اللَّهِ</div>
+      <div class="note" id="dhikrNote"></div>
+    </div>
+
+    <div class="caption" id="caption"></div>
+
+    <div class="controls">
+      <button class="side-btn" id="soundBtn" aria-label="الصوت">🔊</button>
+      <button class="mic-btn" id="micBtn" aria-label="ابدأ الاستماع">🎙️</button>
+      <button class="side-btn" id="vibrateBtn" aria-label="الاهتزاز">📳</button>
+    </div>
+    <div class="mode-note" id="modeNote">اضغط الميكروفون وابدأ بالتسبيح، أو اضغط الحلقة للعدّ اليدوي</div>
+  </div>
+
+</div>
+
+<!-- completion overlay -->
+<div class="celebrate" id="celebrate">
+  <div class="emoji">🌙</div>
+  <h2>تقبّل الله ذِكرك</h2>
+  <p id="celebrateText">أتممت الهدف بحمد الله</p>
+  <div class="actions">
+    <button class="btn ghost" id="continueBtn">استمرار</button>
+    <button class="btn primary" id="newDhikrBtn">ذِكر جديد</button>
+  </div>
+</div>
+
+<!-- settings sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="sheet">
+  <h3>الإعدادات</h3>
+  <div class="row">
+    <span>الصوت عند العد</span>
+    <button class="switch on" id="soundSwitch"></button>
+  </div>
+  <div class="row">
+    <span>الاهتزاز عند العد</span>
+    <button class="switch on" id="vibrateSwitch"></button>
+  </div>
+  <div class="row">
+    <span>تصفير كل التقدم</span>
+    <button class="btn ghost" id="resetAllBtn">تصفير</button>
+  </div>
+  <div class="row" style="border:none; padding-top:16px; justify-content:center;">
+    <span style="font-size:11.5px; color:var(--cream-dim);">صُنع بحب لتيسير الذكر 🤍</span>
+  </div>
+</div>
+
+<script>
+/* ---------------- Data ---------------- */
+const DHIKR_LIST = [
+  { id:'subhanallah', ar:'سُبْحَانَ اللَّهِ', key:'سبحان الله', target:33, note:'تُقال ٣٣ مرة دبر كل صلاة' },
+  { id:'alhamdulillah', ar:'الْحَمْدُ لِلَّهِ', key:'الحمد لله', target:33, note:'تُقال ٣٣ مرة دبر كل صلاة' },
+  { id:'allahuakbar', ar:'اللَّهُ أَكْبَرُ', key:'الله اكبر', target:34, note:'تُقال ٣٤ مرة، تكملة المئة دبر الصلاة' },
+  { id:'la_ilaha', ar:'لَا إِلَٰهَ إِلَّا اللَّهُ', key:'لا اله الا الله', target:100, note:'أفضل الذكر' },
+  { id:'astaghfirullah', ar:'أَسْتَغْفِرُ اللَّهَ', key:'استغفر الله', target:100, note:'كان النبي ﷺ يستغفر في اليوم أكثر من سبعين مرة' },
+  { id:'subhanallah_bihamdih', ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', key:'سبحان الله وبحمده', target:100, note:'حُطّت خطاياه وإن كانت مثل زبد البحر' },
+  { id:'la_ilaha_full', ar:'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ', key:'وحده لا شريك له', target:100, note:'كعِتق عشر رقاب، ومئة حسنة، وحرزٌ من الشيطان' },
+  { id:'la_hawla', ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', key:'لا حول ولا قوه الا بالله', target:100, note:'كنزٌ من كنوز الجنة' },
+  { id:'salawat', ar:'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ', key:'اللهم صل', target:100, note:'من صلّى عليّ صلاةً صلّى الله عليه بها عشراً' },
+  { id:'tahmida_arbaa', ar:'سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَٰهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ', key:'سبحان الله والحمد لله', target:100, note:'أحبّ الكلام إلى الله بعد القرآن' },
+  { id:'free', ar:'عدّاد حر', key:'', target:33, note:'اختر أي ذكر، وأي هدف تريد', custom:true },
+];
+
+/* ---------------- Helpers ---------------- */
+function normalizeArabic(s){
+  return (s||'')
+    .replace(/[ً-ٰٟۖ-ۭ]/g,'')
+    .replace(/ـ/g,'')
+    .replace(/[إأآا]/g,'ا')
+    .replace(/ى/g,'ي')
+    .replace(/ة/g,'ه')
+    .replace(/ؤ/g,'و')
+    .replace(/ئ/g,'ي')
+    .replace(/[^؀-ۿ\s]/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+function countOccurrences(text, key){
+  if(!key) return 0;
+  let count=0, idx=0;
+  while(true){
+    const found = text.indexOf(key, idx);
+    if(found===-1) break;
+    count++;
+    idx = found + key.length;
+  }
+  return count;
+}
+function todayKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+function loadJSON(key, fallback){
+  try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }catch(e){ return fallback; }
+}
+function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+/* ---------------- State ---------------- */
+let progress = loadJSON('tasbih_progress', {});      // { id: {count, target} }
+let todayLog = loadJSON('tasbih_today', {date:todayKey(), total:0});
+if(todayLog.date !== todayKey()){ todayLog = {date:todayKey(), total:0}; }
+let settings = loadJSON('tasbih_settings', {sound:true, vibrate:true});
+let customText = localStorage.getItem('tasbih_custom_text') || '';
+
+let activeDhikr = null;
+let count = 0;
+let listening = false;
+let recognition = null;
+let audioCtx = null;
+
+/* ---------------- DOM refs ---------------- */
+const homeScreen = document.getElementById('homeScreen');
+const counterScreen = document.getElementById('counterScreen');
+const dhikrGrid = document.getElementById('dhikrGrid');
+const todayTotalEl = document.getElementById('todayTotal');
+const ringFill = document.getElementById('ringFill');
+const ringWrap = document.getElementById('ringWrap');
+const countNum = document.getElementById('countNum');
+const targetNum = document.getElementById('targetNum');
+const dhikrText = document.getElementById('dhikrText');
+const dhikrNote = document.getElementById('dhikrNote');
+const caption = document.getElementById('caption');
+const micBtn = document.getElementById('micBtn');
+const modeNote = document.getElementById('modeNote');
+const celebrate = document.getElementById('celebrate');
+const celebrateText = document.getElementById('celebrateText');
+const freeInputWrap = document.getElementById('freeInputWrap');
+const freeInput = document.getElementById('freeInput');
+
+const RING_CIRC = 2 * Math.PI * 88;
+ringFill.style.strokeDasharray = `${RING_CIRC}`;
+
+/* ---------------- Render home grid ---------------- */
+function renderGrid(){
+  dhikrGrid.innerHTML = '';
+  DHIKR_LIST.forEach(d=>{
+    const p = progress[d.id] || {count:0, target:d.target};
+    const pct = Math.min(100, Math.round((p.count / (p.target||d.target)) * 100));
+    const card = document.createElement('div');
+    card.className = 'dhikr-card';
+    card.innerHTML = `
+      <div class="target-badge">${d.custom ? '∞' : toArabicDigits(d.target)}</div>
+      <div class="txt">
+        <div class="ar">${d.ar}</div>
+        <div class="note">${d.note}</div>
+        <div class="progress-mini"><div style="width:${pct}%"></div></div>
+      </div>
+      <div class="chev">‹</div>
+    `;
+    card.addEventListener('click', ()=> openCounter(d));
+    dhikrGrid.appendChild(card);
+  });
+}
+function toArabicDigits(n){
+  const map = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  return String(n).split('').map(c => /\d/.test(c) ? map[+c] : c).join('');
+}
+function refreshTodayTotal(){
+  todayTotalEl.textContent = toArabicDigits(todayLog.total);
+}
+
+/* ---------------- Counter screen ---------------- */
+function openCounter(d){
+  activeDhikr = d;
+  const p = progress[d.id] || {count:0, target:d.target};
+  count = p.count || 0;
+  const target = p.target || d.target;
+
+  dhikrText.textContent = d.custom ? (customText || 'عدّاد حر') : d.ar;
+  dhikrNote.textContent = d.note;
+  targetNum.textContent = `الهدف ${toArabicDigits(target)}`;
+  freeInputWrap.classList.toggle('show', !!d.custom);
+  if(d.custom) freeInput.value = customText;
+
+  updateRing(target);
+  homeScreen.classList.add('hidden');
+  counterScreen.classList.add('active');
+  caption.textContent = '';
+  stopListening();
+}
+function closeCounter(){
+  stopListening();
+  saveProgress();
+  counterScreen.classList.remove('active');
+  homeScreen.classList.remove('hidden');
+  renderGrid();
+  refreshTodayTotal();
+}
+function currentTarget(){
+  const p = progress[activeDhikr.id];
+  return (p && p.target) || activeDhikr.target;
+}
+function currentKey(){
+  if(activeDhikr.custom) return normalizeArabic(freeInput.value || customText);
+  return normalizeArabic(activeDhikr.key);
+}
+function updateRing(target){
+  target = target || currentTarget();
+  const pct = Math.min(1, count / target);
+  const offset = RING_CIRC * (1 - pct);
+  ringFill.style.strokeDashoffset = offset;
+  countNum.textContent = toArabicDigits(count);
+  ringWrap.classList.toggle('done', count >= target);
+}
+function saveProgress(){
+  progress[activeDhikr.id] = { count, target: currentTarget() };
+  saveJSON('tasbih_progress', progress);
+}
+function bump(n){
+  if(n<=0) return;
+  const target = currentTarget();
+  const before = count;
+  count += n;
+  updateRing(target);
+  saveProgress();
+
+  todayLog.total += n;
+  saveJSON('tasbih_today', todayLog);
+  refreshTodayTotal();
+
+  playTick();
+  vibrate(15);
+
+  if(before < target && count >= target){
+    onComplete();
+  }
+}
+function onComplete(){
+  celebrateText.textContent = `أتممت ${toArabicDigits(currentTarget())} من «${activeDhikr.custom ? (freeInput.value||'الذكر') : activeDhikr.ar}»`;
+  celebrate.classList.add('show');
+  playChime();
+  vibrate([30,60,30,60,60]);
+}
+
+/* manual tap on ring */
+ringWrap.addEventListener('click', ()=> bump(1));
+
+document.getElementById('backBtn').addEventListener('click', closeCounter);
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  count = 0;
+  updateRing();
+  saveProgress();
+});
+document.getElementById('continueBtn').addEventListener('click', ()=>{
+  celebrate.classList.remove('show');
+});
+document.getElementById('newDhikrBtn').addEventListener('click', ()=>{
+  celebrate.classList.remove('show');
+  closeCounter();
+});
+freeInput.addEventListener('input', ()=>{
+  customText = freeInput.value;
+  localStorage.setItem('tasbih_custom_text', customText);
+  dhikrText.textContent = customText || 'عدّاد حر';
+});
+
+/* ---------------- Speech recognition ---------------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voiceSupported = !!SR;
+
+function initRecognition(){
+  if(!voiceSupported) return null;
+  const r = new SR();
+  r.lang = 'ar-SA';
+  r.continuous = true;
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+
+  r.onresult = (e)=>{
+    let interim = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const res = e.results[i];
+      const transcript = res[0].transcript;
+      if(res.isFinal){
+        const norm = normalizeArabic(transcript);
+        const key = currentKey();
+        const n = countOccurrences(norm, key);
+        if(n > 0) bump(n);
+        else caption.textContent = `سمعتك تقول: "${transcript.trim()}"`;
+      } else {
+        interim += transcript;
+      }
+    }
+    if(interim) caption.textContent = `... ${interim.trim()}`;
+  };
+
+  r.onerror = (e)=>{
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      caption.textContent = 'يرجى السماح باستخدام الميكروفون من إعدادات المتصفح';
+      stopListening();
+    } else if(e.error === 'no-speech'){
+      // ignore, will auto-restart on end
+    } else if(e.error === 'audio-capture'){
+      caption.textContent = 'تعذّر الوصول إلى الميكروفون';
+      stopListening();
+    }
+  };
+
+  r.onend = ()=>{
+    if(listening){
+      try{ r.start(); }catch(e){ /* already started */ }
+    }
+  };
+
+  return r;
+}
+
+function startListening(){
+  if(!voiceSupported){
+    modeNote.textContent = 'المتصفح الحالي لا يدعم التعرف على الصوت، استخدم العدّ اليدوي بالضغط على الحلقة';
+    return;
+  }
+  if(activeDhikr.custom && !normalizeArabic(freeInput.value)){
+    modeNote.textContent = 'اكتب الذكر أولاً لتفعيل الاستماع الصوتي';
+    return;
+  }
+  if(!recognition) recognition = initRecognition();
+  try{
+    recognition.start();
+    listening = true;
+    micBtn.classList.add('listening');
+    micBtn.textContent = '⏸️';
+    modeNote.textContent = 'أنصت إليك الآن... تكلّم بصوت واضح';
+    ringWrap.classList.add('pulse');
+  }catch(e){
+    // already running
+  }
+}
+function stopListening(){
+  listening = false;
+  if(recognition){ try{ recognition.stop(); }catch(e){} }
+  micBtn.classList.remove('listening');
+  micBtn.textContent = '🎙️';
+  modeNote.textContent = 'اضغط الميكروفون وابدأ بالتسبيح، أو اضغط الحلقة للعدّ اليدوي';
+  ringWrap.classList.remove('pulse');
+  caption.textContent = '';
+}
+micBtn.addEventListener('click', ()=>{
+  if(listening) stopListening(); else startListening();
+});
+
+if(!voiceSupported){
+  micBtn.style.opacity = .4;
+  modeNote.textContent = 'الاستماع الصوتي غير مدعوم في هذا المتصفح — استخدم العدّ اليدوي بالضغط على الحلقة';
+}
+
+/* ---------------- Sound + haptics ---------------- */
+function ensureAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTick(){
+  if(!settings.sound) return;
+  try{
+    ensureAudio();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.13);
+  }catch(e){}
+}
+function playChime(){
+  if(!settings.sound) return;
+  try{
+    ensureAudio();
+    [660, 880, 1100].forEach((freq, i)=>{
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      const t = audioCtx.currentTime + i*0.14;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.2, t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+0.4);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+0.42);
+    });
+  }catch(e){}
+}
+function vibrate(pattern){
+  if(!settings.vibrate) return;
+  if(navigator.vibrate) navigator.vibrate(pattern);
+}
+
+/* ---------------- Settings sheet ---------------- */
+const sheet = document.getElementById('sheet');
+const sheetBackdrop = document.getElementById('sheetBackdrop');
+const soundSwitch = document.getElementById('soundSwitch');
+const vibrateSwitch = document.getElementById('vibrateSwitch');
+
+function openSheet(){ sheet.classList.add('show'); sheetBackdrop.classList.add('show'); }
+function closeSheet(){ sheet.classList.remove('show'); sheetBackdrop.classList.remove('show'); }
+document.getElementById('settingsBtn').addEventListener('click', openSheet);
+sheetBackdrop.addEventListener('click', closeSheet);
+
+function applySwitches(){
+  soundSwitch.classList.toggle('on', settings.sound);
+  vibrateSwitch.classList.toggle('on', settings.vibrate);
+}
+soundSwitch.addEventListener('click', ()=>{
+  settings.sound = !settings.sound; saveJSON('tasbih_settings', settings); applySwitches();
+});
+vibrateSwitch.addEventListener('click', ()=>{
+  settings.vibrate = !settings.vibrate; saveJSON('tasbih_settings', settings); applySwitches();
+});
+document.getElementById('soundBtn').addEventListener('click', ()=>{
+  settings.sound = !settings.sound; saveJSON('tasbih_settings', settings); applySwitches();
+  document.getElementById('soundBtn').style.opacity = settings.sound ? 1 : .4;
+});
+document.getElementById('vibrateBtn').addEventListener('click', ()=>{
+  settings.vibrate = !settings.vibrate; saveJSON('tasbih_settings', settings); applySwitches();
+  document.getElementById('vibrateBtn').style.opacity = settings.vibrate ? 1 : .4;
+});
+document.getElementById('resetAllBtn').addEventListener('click', ()=>{
+  if(confirm('هل تريد تصفير كل تقدّم التسبيح؟')){
+    progress = {};
+    saveJSON('tasbih_progress', progress);
+    renderGrid();
+    closeSheet();
+  }
+});
+
+/* ---------------- Install (PWA) ---------------- */
+let deferredPrompt = null;
+const installBanner = document.getElementById('installBanner');
+const installBtn = document.getElementById('installBtn');
+const installText = document.getElementById('installText');
+
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!window.matchMedia('(display-mode: standalone)').matches){
+    installBanner.classList.add('show');
+  }
+});
+installBtn.addEventListener('click', async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBanner.classList.remove('show');
+});
+
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if(isIOS && !isStandalone){
+  installText.textContent = 'لإضافة التطبيق: اضغط زر المشاركة ⬆️ ثم "إضافة إلى الشاشة الرئيسية"';
+  installBanner.classList.add('show');
+  installBtn.style.display = 'none';
+}
+
+/* ---------------- Service worker ---------------- */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+/* ---------------- Init ---------------- */
+applySwitches();
+renderGrid();
+refreshTodayTotal();
+</script>
+</body>
+</html>
