@@ -442,6 +442,7 @@ let count = 0;
 let listening = false;
 let recognition = null;
 let audioCtx = null;
+let segmentCounts = {};
 
 /* ---------------- DOM refs ---------------- */
 const homeScreen = document.getElementById('homeScreen');
@@ -603,15 +604,22 @@ function initRecognition(){
 
   r.onresult = (e)=>{
     let interim = '';
+    const key = currentKey();
     for(let i = e.resultIndex; i < e.results.length; i++){
       const res = e.results[i];
       const transcript = res[0].transcript;
+      const norm = normalizeArabic(transcript);
+      const n = countOccurrences(norm, key);
+      const prev = segmentCounts[i] || 0;
+      const newCount = Math.max(prev, n);
+      const delta = newCount - prev;
+      if(delta > 0){
+        segmentCounts[i] = newCount;
+        bump(delta);
+      }
       if(res.isFinal){
-        const norm = normalizeArabic(transcript);
-        const key = currentKey();
-        const n = countOccurrences(norm, key);
-        if(n > 0) bump(n);
-        else caption.textContent = `سمعتك تقول: "${transcript.trim()}"`;
+        if(newCount === 0) caption.textContent = `سمعتك تقول: "${transcript.trim()}"`;
+        delete segmentCounts[i];
       } else {
         interim += transcript;
       }
@@ -633,6 +641,7 @@ function initRecognition(){
 
   r.onend = ()=>{
     if(listening){
+      segmentCounts = {};
       try{ r.start(); }catch(e){ /* already started */ }
     }
   };
@@ -650,6 +659,7 @@ function startListening(){
     return;
   }
   if(!recognition) recognition = initRecognition();
+  segmentCounts = {};
   try{
     recognition.start();
     listening = true;
